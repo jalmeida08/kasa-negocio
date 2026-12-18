@@ -4,8 +4,8 @@
 | Documento | Fluxo — Ativação de cadastro |
 | Código | ATV |
 | Status | Rascunho |
-| Versão | 0.3 |
-| Atualizado em | 2026-11-13 |
+| Versão | 0.4 |
+| Atualizado em | 2026-12-18 |
 | Responsável | A definir |
 | Relacionados | [negocio-cadastro.md](../negocio-cadastro.md), [fluxo-cadastro.md](fluxo-cadastro.md), [fluxo-login.md](fluxo-login.md), [tecnico-login.md](../tecnico/tecnico-login.md) |
 
@@ -23,7 +23,9 @@ Confirmar que o contato informado pertence ao usuário, por meio de um código d
 
 # 4. Gatilho
 - Tentativa de login com a conta inativa (ver [fluxo-login.md](fluxo-login.md), exceção E4).
-- **[SUGESTÃO]** Conclusão do cadastro (ver [fluxo-cadastro.md](fluxo-cadastro.md), P11). **[PENDENTE: PEND-CAD-11]**
+- Conclusão do cadastro (ver [fluxo-cadastro.md](fluxo-cadastro.md), P11).
+
+No cadastro duplicado ou com documento banido, apenas a tela de ativação idêntica é exibida para não revelar a existência da conta: nenhuma conta é criada, nenhum código é enviado e nenhum contato mascarado é mostrado (ver [fluxo-cadastro.md](fluxo-cadastro.md), E2).
 
 # 5. Fluxo principal
 | Passo | Quem | Ação |
@@ -79,7 +81,7 @@ flowchart TD
 | RF-ATV-06 | **[SUGESTÃO]** O código tem 6 dígitos numéricos, gerados de forma aleatória. |
 | RF-ATV-07 | **[SUGESTÃO]** São permitidas até 5 tentativas incorretas por código. |
 | RF-ATV-08 | **[SUGESTÃO]** O reenvio só é permitido 60 segundos depois do último envio, com no máximo 5 envios por hora. |
-| RF-ATV-09 | **[SUGESTÃO]** O canal usado na ativação fica marcado como **verificado**. **[PENDENTE: PEND-ATV-01]** |
+| RF-ATV-09 | O canal usado na ativação fica marcado como **verificado**. O outro contato é verificado no primeiro acesso, sem bloquear o uso da conta. Avisos de segurança só são enviados para canal verificado; telefone fixo nunca recebe SMS nem WhatsApp (RF-ATV-11). |
 | RF-ATV-10 | Todas as mensagens são curtas, claras e amigáveis. |
 | RF-ATV-11 | Com telefone **fixo**, o usuário não recebe código por SMS nem por WhatsApp. Essas opções não podem ser escolhidas, e o código só pode ser enviado por e-mail. O tipo de telefone é definido em [tecnico-cadastro.md](../tecnico/tecnico-cadastro.md) (RT-CAD-11). |
 
@@ -96,12 +98,11 @@ flowchart TD
 # 11. Pós-condições
 - A conta está **ativa**.
 - Nenhum código válido permanece para o usuário.
-- O canal usado está marcado como verificado (se RF-ATV-09 for aprovada).
+- O canal usado na ativação está marcado como verificado (RF-ATV-09). O outro contato fica pendente de verificação no primeiro acesso, sem bloquear a conta.
 
 # 12. Pendências e pontos a especificar
 | ID | Ponto | Por que importa | Sugestão |
 |---|---|---|---|
-| PEND-ATV-01 | Se a ativação for por SMS, o e-mail fica sem verificação (e vice-versa). Os dois contatos precisam ser verificados? | O e-mail e o telefone são usados na recuperação de senha; um contato não verificado pode ser de outra pessoa. | Exigir um canal para ativar e pedir a verificação do outro no primeiro acesso, sem bloquear. |
 | PEND-ATV-02 | Depois de ativar, o usuário entra direto ou precisa fazer login? | Experiência do usuário. | Se a ativação veio do login, entrar direto; se veio do cadastro, também entrar direto, já que a senha acabou de ser criada. |
 | PEND-ATV-03 | Confirmar os limites sugeridos (tamanho do código, tentativas e reenvios). | Proteção contra abuso e contra custo alto de SMS/WhatsApp. | Valores das regras RF-ATV-06 a RF-ATV-08. |
 | PEND-ATV-04 | Qual provedor envia SMS e WhatsApp? Existe orçamento? | Custo por mensagem e necessidade de conta comercial do WhatsApp. | Começar com e-mail e SMS e incluir o WhatsApp depois. |
@@ -110,6 +111,7 @@ flowchart TD
 | ID | Decisão | Data |
 |---|---|---|
 | PEND-ATV-05 | O telefone pode ser fixo. Com telefone fixo, o usuário não recebe código por SMS nem por WhatsApp; só o e-mail fica disponível (RF-ATV-11). | 2026-11-13 |
+| PEND-ATV-01 | Um canal verificado ativa a conta; o outro contato é verificado no primeiro acesso, sem bloquear. Avisos de segurança só vão para canal verificado, e telefone fixo nunca recebe SMS nem WhatsApp (RF-ATV-09, RF-ATV-11). | 2026-12-18 |
 
 # 13. Histórico
 | Data | Versão | Alteração | Autor |
@@ -117,3 +119,4 @@ flowchart TD
 | — | 0.1 | Criação | Autor original |
 | 2026-11-13 | 0.2 | Padronização no modelo de fluxo; passos; exceções; diagrama; mensagens; pendências. **[AJUSTE]** RF-ATV-01: a referência apontava para o próprio documento (`fluxo-ativacao-cadastro.md`); corrigida para `fluxo-login.md`. | Claude |
 | 2026-11-13 | 0.3 | Resolvida PEND-ATV-05: com telefone fixo, SMS e WhatsApp ficam indisponíveis (RF-ATV-11, MSG-ATV-06). P2 e E5 atualizados. | Claude |
+| 2026-12-18 | 0.4 | Resolvidas PEND-ATV-01 e PEND-CAD-11 (decisões de Jefferson): RF-ATV-09 aprovada; ativação logo após o cadastro e retomável no login, com tela idêntica e sem contatos mascarados no cadastro duplicado. | Catatau |
