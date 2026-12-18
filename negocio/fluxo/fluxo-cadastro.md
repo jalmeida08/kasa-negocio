@@ -4,8 +4,8 @@
 | Documento | Fluxo — Cadastro de usuário |
 | Código | CAD |
 | Status | Rascunho |
-| Versão | 0.5 |
-| Atualizado em | 2026-11-16 |
+| Versão | 0.6 |
+| Atualizado em | 2026-12-18 |
 | Responsável | A definir |
 | Relacionados | [negocio-cadastro.md](../negocio-cadastro.md), [tecnico-cadastro.md](../tecnico/tecnico-cadastro.md), [fluxo-convite.md](fluxo-convite.md), [fluxo-ativacao-cadastro.md](fluxo-ativacao-cadastro.md) |
 
@@ -42,7 +42,7 @@ Permitir que uma pessoa crie a sua conta no Kasa, de forma espontânea ou a part
 | P8 | Sistema | Valida a etapa. |
 | P9 | Visitante | **[SUGESTÃO]** Revisa um resumo dos dados, aceita os Termos de Uso e a Política de Privacidade e envia o formulário. |
 | P10 | Visitante | Cadastra a senha e a confirmação, conforme a política de senha de [tecnico-login.md](../tecnico/tecnico-login.md). **[AJUSTE]** |
-| P11 | Sistema | Verifica se o CPF/CNPJ e o e-mail são novos e se o documento não está banido. Se estiver tudo certo, cria a conta com status **inativa** e inicia o fluxo de [ativação de cadastro](fluxo-ativacao-cadastro.md). A resposta na tela é a mesma em qualquer caso (RF-CAD-11). **[PENDENTE: PEND-CAD-11]** |
+| P11 | Sistema | Verifica se o CPF/CNPJ e o e-mail são novos e se o documento não está banido. Se estiver tudo certo, cria a conta com status **inativa** e inicia o fluxo de [ativação de cadastro](fluxo-ativacao-cadastro.md). A ativação começa logo após o cadastro e pode ser retomada no login. A resposta na tela é a mesma em qualquer caso (RF-CAD-11). |
 
 # 6. Fluxos alternativos
 | ID | A partir de | Condição | O que acontece |
@@ -57,7 +57,7 @@ Permitir que uma pessoa crie a sua conta no Kasa, de forma espontânea ou a part
 | ID | A partir de | Condição | O que acontece | Mensagem |
 |---|---|---|---|---|
 | E1 | P4, P6, P8 | Campo obrigatório vazio ou inválido. | A etapa seguinte continua bloqueada; o erro aparece junto ao campo. | MSG-CAD-01 |
-| E2 | P11 | CPF/CNPJ ou e-mail já cadastrado, ou documento banido. | Nenhuma conta é criada e nenhum código é enviado. A tela é a mesma de um cadastro novo. O titular da conta existente recebe um aviso pelo canal verificado. Se a ativação abrir logo após o cadastro (PEND-CAD-11), a tela de ativação também aparece, mas nenhum código chega. **[AJUSTE]** | MSG-CAD-06 (tela) e MSG-CAD-07 (aviso) |
+| E2 | P11 | CPF/CNPJ ou e-mail já cadastrado, ou documento banido. | Nenhuma conta é criada e nenhum código é enviado. A tela de ativação é idêntica à de um cadastro novo, sem mostrar contatos mascarados da conta existente, e nenhum código chega. O titular da conta existente recebe um aviso pelo canal verificado. **[AJUSTE]** | MSG-CAD-06 (tela) e MSG-CAD-07 (aviso) |
 | ~~E3~~ | — | Unificado com o E2 (PEND-CAD-12). | — | — |
 | E4 | P10 | A senha não atende à política, ou a confirmação não confere. | A senha não é aceita; a regra não atendida é indicada. | MSG-CAD-04 |
 | E5 | A4 | Convite expirado, já utilizado ou inexistente. | A tela de cadastro não abre; o sistema oferece o cadastro espontâneo. | MSG-CAD-05 |
@@ -132,20 +132,20 @@ flowchart TD
 # 11. Pós-condições
 - A conta existe com status **inativa**, o perfil **Padrão** e nenhum papel ainda (os papéis surgem dos vínculos, ver RN-CAD-13).
 - No cadastro por convite, o convite fica com status **aceito** e vinculado ao usuário de origem. No convite para imóvel, o vínculo com o imóvel é criado após a ativação.
-- O fluxo de ativação foi iniciado.
+- O fluxo de ativação foi iniciado logo após o cadastro. No cadastro duplicado ou com documento banido, apenas a tela de ativação idêntica é exibida, sem criação de conta, sem envio de código e sem contatos mascarados (E2).
 
 # 12. Pendências e pontos a especificar
 | ID | Ponto | Por que importa | Sugestão |
 |---|---|---|---|
 | PEND-CAD-09 | Se o usuário fechar a tela antes de concluir, os dados se perdem ou ficam salvos como rascunho? | Salvar rascunho guarda dados pessoais de quem pode nunca concluir (LGPD). | Não salvar no servidor; manter só na tela até o envio. A validação de cada etapa no backend serve só para validar, sem gravar. |
 | PEND-CAD-10 | No convite por **celular**, o telefone fica bloqueado e o e-mail é livre? E o contrário no convite por e-mail? | Hoje [fluxo-convite.md](fluxo-convite.md) só prevê convite por e-mail. | Bloquear apenas o canal pelo qual o convite foi enviado (ver PEND-CNV-01). |
-| PEND-CAD-11 | A ativação começa logo após o cadastro ou só na primeira tentativa de login? | [fluxo-ativacao-cadastro.md](fluxo-ativacao-cadastro.md) fala em primeiro login, mas aqui o fluxo segue direto para a ativação. | Ir direto para a ativação após o cadastro (melhor experiência) e manter também o gatilho no login, para quem não concluir. |
 | PEND-CAD-13 | No convite por e-mail, o e-mail já está comprovado pelo clique no link. Ele precisa ser verificado de novo na ativação? | Evita uma etapa desnecessária. | Marcar o e-mail como verificado e ativar a conta direto, ou apenas pedir a verificação do telefone. |
 
 ## Pendências resolvidas
 | ID | Decisão | Data |
 |---|---|---|
 | PEND-CAD-12 | Priorizar a segurança, na mesma linha do login: o cadastro nunca revela se o CPF/CNPJ ou o e-mail já existe (RF-CAD-11). A unicidade só é verificada no envio final (RF-CAD-12), e o titular da conta existente é avisado pelo canal verificado (MSG-CAD-07). | 2026-11-14 |
+| PEND-CAD-11 | A ativação começa logo após o cadastro e pode ser retomada na tentativa de login com a conta inativa. No cadastro duplicado, a tela de ativação é idêntica, nenhum código é enviado e nenhum contato mascarado da conta existente é exibido (E2). | 2026-12-18 |
 
 # 13. Histórico
 | Data | Versão | Alteração | Autor |
@@ -155,3 +155,4 @@ flowchart TD
 | 2026-11-13 | 0.3 | **[AJUSTE]** P3 dividido em P3, P3.1 e P3.2: os dados básicos mudam conforme o tipo de pessoa, PF ou PJ (PEND-CAD-01 e PEND-CAD-02 resolvidas). Diagrama atualizado. | Claude |
 | 2026-11-14 | 0.4 | Resolvida PEND-CAD-12. **[AJUSTE]** E2 passa para o envio final (P11) com resposta neutra; E3 unificado com o E2; MSG-CAD-02 e MSG-CAD-03 removidas; MSG-CAD-06 reescrita; nova MSG-CAD-07. Responsável legal da PJ confirmado com CPF e senha (P3.1, A5, E7, RF-CAD-13), conforme PEND-CAD-20. Novas RF-CAD-11 a RF-CAD-13. Diagrama atualizado. A4 e pós-condições: o convite para imóvel cria o vínculo após a ativação (PEND-CNV-02). | Claude |
 | 2026-11-16 | 0.5 | **[AJUSTE]** A4: o convite chega só por e-mail (PEND-CNV-01, RF-CNV-25). | Claude |
+| 2026-12-18 | 0.6 | Resolvida PEND-CAD-11 (decisão de Jefferson): ativação logo após o cadastro, retomável no login. **[AJUSTE]** E2 e pós-condições: no duplicado, tela de ativação idêntica, sem código e sem contatos mascarados. | Catatau |

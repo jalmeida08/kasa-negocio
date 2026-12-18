@@ -3,8 +3,8 @@
 |---|---|
 | Documento | Painel de pendências, bloqueios e melhorias |
 | Status | Rascunho |
-| Versão | 0.1 |
-| Atualizado em | 2026-11-16 |
+| Versão | 0.2 |
+| Atualizado em | 2026-12-18 |
 | Responsável | A definir |
 | Fontes | Tabelas de pendências de todos os documentos de `negocio/` e a [auditoria de 2026-11-14](_revisoes/revisao-2026-11-14-auditoria-geral.md) |
 
@@ -23,24 +23,21 @@
 | Onde | Pendências abertas |
 |---|---|
 | [negocio.md](negocio.md) (GER) | 11 |
-| [negocio-cadastro.md](negocio-cadastro.md), [fluxo-cadastro.md](fluxo/fluxo-cadastro.md), [tecnico-cadastro.md](tecnico/tecnico-cadastro.md) (CAD) | 15 |
-| [fluxo-ativacao-cadastro.md](fluxo/fluxo-ativacao-cadastro.md) (ATV) | 4 |
+| [negocio-cadastro.md](negocio-cadastro.md), [fluxo-cadastro.md](fluxo/fluxo-cadastro.md), [tecnico-cadastro.md](tecnico/tecnico-cadastro.md) (CAD) | 13 |
+| [fluxo-ativacao-cadastro.md](fluxo/fluxo-ativacao-cadastro.md) (ATV) | 3 |
 | [fluxo-convite.md](fluxo/fluxo-convite.md) (CNV) | 3 |
-| [fluxo-login.md](fluxo/fluxo-login.md), [tecnico-login.md](tecnico/tecnico-login.md) (LOG) | 13 |
-| **Total** | **46** |
+| [fluxo-login.md](fluxo/fluxo-login.md), [tecnico-login.md](tecnico/tecnico-login.md) (LOG) | 12 |
+| **Total** | **42** |
 
-Além delas: 3 bloqueios críticos da auditoria (seção 3), 3 interpretações a confirmar (seção 4) e os pontos a melhorar das seções 6 e 7.
+Além delas: 4 bloqueios críticos da auditoria (seção 3), 3 interpretações a confirmar (seção 4) e os pontos a melhorar das seções 6 e 7.
 
 # 3. Bloqueios
 O que impede avançar ou implementar com segurança hoje.
 
 | # | Bloqueio | O que trava | Como destravar | Quem decide |
 |---|---|---|---|---|
-| BLQ-01 | **Bloqueio temporário modelado como estado da conta** (auditoria, achado 3). Uma conta `inativa` ou `suspensa` com 3 senhas erradas vira `bloqueada_temporariamente` e, no fim do prazo, volta para `ativa`. | Login e cadastro: ativa conta sem código ou apaga uma suspensão. | O bloqueio vira atributo (`bloqueado_ate`), sem mudar o estado. Decidir junto a PEND-LOG-02. | negócio |
-| BLQ-02 | **Diferença de tempo de resposta durante o bloqueio** (achado 4). Sem calcular o hash, a resposta da conta bloqueada é mais rápida e revela que o CPF/CNPJ existe (DIR-01). | Login. | Comparação fictícia de hash também durante o bloqueio (ajuste na RT-LOG-12). | correção |
-| BLQ-03 | **Ativação após cadastro duplicado** (achado 5, PEND-CAD-11). O E2 do cadastro leva para a ativação, mas nenhuma conta foi criada, e a tela de ativação mostra contatos mascarados de quem já tem conta. | Cadastro e ativação. | Decidir a PEND-CAD-11: tela idêntica, nenhum código chega, sem contatos mascarados no caso duplicado. | negócio |
 | BLQ-04 | **Gravação do log de auditoria por procedure** (PEND-GER-12) contraria a regra de banco do projeto (procedures sem regra de negócio) e não registra quem consultou dado pessoal. | Auditoria do administrador (RN-GER-22) e LGPD. | Decidir a PEND-GER-12. | negócio |
-| BLQ-05 | **Regras "decididas" que dependem de sugestões** (achados 6, 7 e 8): unicidade (PEND-CAD-05), canal verificado (PEND-ATV-01) e forma de confirmar o responsável legal (PEND-CAD-21). | Resposta neutra do cadastro, avisos ao titular (DIR-01) e cadastro de PJ. | Decidir as três pendências. | negócio |
+| BLQ-05 | **Regra "decidida" que depende de sugestão** (achado 8): forma de confirmar o responsável legal (PEND-CAD-21). Unicidade (PEND-CAD-05) e canal verificado (PEND-ATV-01) foram resolvidos em 2026-12-18. | Cadastro de PJ. | Decidir a PEND-CAD-21. | negócio |
 | BLQ-06 | **Proposta em modelagem** (PEND-GER-04). É o centro do produto e não tem regra definida; o backend já antecipa uma máquina de estados. | Imóveis, locação, venda, comprador (PEND-CNV-13). | Modelar o assunto com `/modelar proposta`. | negócio |
 | BLQ-07 | **Diretrizes fora de `backend/`, `frontend/` e dos agentes** (achados 11, 13 e 14). Erros `409`/`422` revelam existência; CNPJ alfanumérico ausente; agentes não leem as diretrizes nem exigem status `Aprovado`. | Qualquer implementação. | Atualizar os arquivos (lista na seção 7). Precisa de autorização para mexer fora de `negocio/`. | correção (autorização) |
 
@@ -58,10 +55,6 @@ Decisões registradas em 2026-11-16 em que o Claude precisou interpretar a respo
 ## 5.1. Prioridade alta
 | ID | Assunto | Pergunta | Recomendação | Origem |
 |---|---|---|---|---|
-| PEND-CAD-05 | Cadastro | O telefone também é único? Duas pessoas podem usar o mesmo e-mail? | E-mail único, sem diferenciar maiúsculas; telefone pode se repetir. Aprovar a RN-CAD-05. | [negocio-cadastro.md](negocio-cadastro.md) |
-| PEND-ATV-01 | Ativação | O que é o "canal verificado"? Os dois contatos precisam ser verificados? | O canal da ativação fica verificado; o outro é verificado no primeiro acesso, sem bloquear. Avisos nunca vão para telefone fixo. | [fluxo-ativacao-cadastro.md](fluxo/fluxo-ativacao-cadastro.md) |
-| PEND-CAD-11 | Cadastro | A ativação começa logo após o cadastro? | Sim, e o gatilho no login continua. No caso duplicado, a tela é idêntica e nenhum código chega (BLQ-03). | [fluxo-cadastro.md](fluxo/fluxo-cadastro.md) |
-| PEND-LOG-02 | Login | Quanto dura o bloqueio temporário? É por conta ou também por IP? | 15 minutos por conta, mais limite por IP. Decidir junto com o BLQ-01. | [fluxo-login.md](fluxo/fluxo-login.md) |
 | PEND-CAD-21 | Cadastro (PJ) | Como o responsável legal confirma o vínculo com a PJ? Uma PF responde por várias PJs? Como trocar o responsável? | CPF e senha na tela da PJ, com limite de tentativas próprio, que não bloqueia o login da PF. A PF precisa estar ativa. Uma PF pode responder por várias PJs. A troca é feita pelo suporte, com comprovação. | [negocio-cadastro.md](negocio-cadastro.md) |
 | PEND-CAD-22 | Administrador | Como o administrador único é criado, trocado e recuperado? A conta dele pode ser usada como proprietário ou inquilino? | Criado na implantação; procedimento de emergência documentado e auditado; conta separada da conta pessoal do dono. | [negocio-cadastro.md](negocio-cadastro.md) |
 | PEND-GER-12 | Auditoria | O log é gravado por procedure no banco? | O backend grava o evento numa tabela só de inclusão; triggers como segunda camada nas tabelas sensíveis (BLQ-04). | [negocio.md](negocio.md) |
@@ -115,7 +108,7 @@ Ficaram sem sentido depois de decisões recentes. Basta confirmar.
 | ID | Por quê | Proposta de fechamento |
 |---|---|---|
 | PEND-CAD-10 | Perguntava qual contato fica bloqueado no convite por celular. O convite agora é só por e-mail (PEND-CNV-01, RF-CNV-25). | No cadastro por convite, só o e-mail vem preenchido e bloqueado. |
-| PEND-CAD-13 | No cadastro por convite, o e-mail já foi comprovado pelo clique no link. | Marcar o e-mail como verificado e pedir só a ativação pelo telefone, ou ativar direto. Depende da PEND-ATV-01. |
+| PEND-CAD-13 | No cadastro por convite, o e-mail já foi comprovado pelo clique no link. | Marcar o e-mail como verificado e pedir só a ativação pelo telefone, ou ativar direto. Com a PEND-ATV-01 resolvida, resta confirmar este fechamento. |
 
 # 6. Pontos a melhorar na documentação (correções, sem decisão)
 Da auditoria de 2026-11-14, ainda em aberto. Podem ser aplicados de uma vez, sem perguntas.
@@ -131,11 +124,11 @@ Da auditoria de 2026-11-14, ainda em aberto. Podem ser aplicados de uma vez, sem
 | MEL-07 | Marcar como `[SUGESTÃO]` o uso único do convite e o captcha onde aparecem como decididos. | Auditoria M11 |
 | MEL-08 | Unificar pendências duplicadas: PEND-LOG-06/12 e o registro do telefone fixo (PEND-CAD-16 × PEND-ATV-05). | Auditoria M12 |
 | MEL-09 | Definir quem guarda credencial e estado: Kasa ou Keycloak (ADR). | Auditoria M13 |
-| MEL-10 | Incluir "Pendências resolvidas" no `tecnico-login.md` e a coluna "Tamanho" nas tabelas técnicas que não têm. | Auditoria B1 |
+| MEL-10 | Incluir a coluna "Tamanho" nas tabelas técnicas que não têm. ("Pendências resolvidas" incluída no `tecnico-login.md` em 2026-12-18.) | Auditoria B1 |
 | MEL-11 | Atualizar o índice e os faltantes do README (negócio do login, recuperação de senha, avisos de segurança) e incluir este painel. | Auditoria B2 |
 | MEL-12 | Corrigir o histórico 0.2 de `negocio.md`, que cita "e-mail ou celular" na RN-GER-24. | Auditoria B3 |
 | MEL-13 | Redação do CNPJ: "exatamente 14 caracteres", exemplo de máscara de CNPJ e MSG-CAD-01 sem "números". | Auditoria B4 |
-| MEL-14 | MSG-LOG-02 com termos vagos (depende da PEND-LOG-02) e emoji na MSG-CNV-03. | Auditoria B5 |
+| MEL-14 | Emoji na MSG-CNV-03. (MSG-LOG-02 atualizada com os 15 minutos de bloqueio em 2026-12-18.) | Auditoria B5 |
 | MEL-15 | Aplicar a DIR-02 (PF, PJ ou ambas) nas regras fora do cadastro: atores, aceite dos termos pela PJ, convites. | Auditoria 9 |
 | MEL-16 | Lacunas da PJ no cadastro: PF recém-criada (inativa) confirmando vínculo; dados da PJ durante o desvio do A5; bloqueio de má-fé pelo E7. Decidir junto com a PEND-CAD-21. | Auditoria M9 |
 | MEL-17 | Documento banido recebe a MSG-CAD-07, que diz "é só entrar". Recomendação: não enviar aviso nesse caso. | Auditoria M10 |
@@ -154,3 +147,4 @@ Da auditoria de 2026-11-14, ainda em aberto. Podem ser aplicados de uma vez, sem
 | Data | Versão | Alteração | Autor |
 |---|---|---|---|
 | 2026-11-16 | 0.1 | Criação: consolidação das 46 pendências abertas, dos bloqueios e dos pontos a melhorar da auditoria de 2026-11-14 que continuam em aberto. | Claude |
+| 2026-12-18 | 0.2 | Lote 1 de identidade/anti-enumeração aprovado por Jefferson: resolvidas PEND-CAD-05, PEND-ATV-01, PEND-CAD-11 e PEND-LOG-02, e removidos BLQ-01, BLQ-02 e BLQ-03. Total de pendências de 46 para 42; bloqueios restantes: 4. BLQ-05 passa a depender só da PEND-CAD-21. | Catatau |

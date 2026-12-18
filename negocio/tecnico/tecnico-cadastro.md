@@ -4,8 +4,8 @@
 | Documento | Técnico — Cadastro de usuário |
 | Código | CAD |
 | Status | Rascunho |
-| Versão | 0.5 |
-| Atualizado em | 2026-11-16 |
+| Versão | 0.6 |
+| Atualizado em | 2026-12-18 |
 | Responsável | A definir |
 | Relacionados | [negocio-cadastro.md](../negocio-cadastro.md), [fluxo-cadastro.md](../fluxo/fluxo-cadastro.md), [tecnico-login.md](tecnico-login.md) |
 
@@ -55,9 +55,9 @@ Quando o endereço é informado, os campos marcados como "Condicional" passam a 
 ## 2.5. Contato — grupo obrigatório
 | Campo | Tipo | Obrigatório | Tamanho | Formato / validação | LGPD | Observação |
 |---|---|---|---|---|---|---|
-| Telefone | Texto | Sim | 10–11 | Somente números (DDD + número). **[SUGESTÃO]** DDD válido. | Pessoal | Fixo ou celular. |
+| Telefone | Texto | Sim | 10–11 | Somente números (DDD + número). **[SUGESTÃO]** DDD válido. | Pessoal | Fixo ou celular. Pode se repetir entre contas (RN-CAD-05). |
 | Tipo de telefone | Lista | Sim (automático) | — | `celular` (11 dígitos, com 9 depois do DDD) ou `fixo` (10 dígitos). | — | Define os canais de ativação disponíveis (RT-CAD-11). |
-| E-mail | Texto | Sim | 7–100 | Formato de e-mail. **[SUGESTÃO]** Gravado em minúsculas e único (RN-CAD-05). | Pessoal | **[PENDENTE: PEND-CAD-19]** |
+| E-mail | Texto | Sim | 7–100 | Formato de e-mail. Gravado em minúsculas e único, sem diferenciar maiúsculas de minúsculas (RN-CAD-05). | Pessoal | **[PENDENTE: PEND-CAD-19]** |
 
 ## 2.6. Controle do cadastro — **[SUGESTÃO]**
 Campos preenchidos pelo sistema, não pelo usuário.
@@ -79,8 +79,8 @@ Os estados da conta ficam em [tecnico-login.md](tecnico-login.md), seção 3.
 |---|---|
 | RT-CAD-01 | Os campos com máscara na tela (CPF/CNPJ, CEP, telefone) são enviados e gravados **sem máscara**. |
 | RT-CAD-02 | **[SUGESTÃO]** Os campos de texto são gravados sem espaços no início e no fim. |
-| RT-CAD-03 | **[SUGESTÃO]** O CPF/CNPJ é único no banco (índice único). |
-| RT-CAD-04 | **[SUGESTÃO]** O e-mail é único, sem diferenciar maiúsculas de minúsculas. |
+| RT-CAD-03 | O CPF/CNPJ é único no banco (índice único). |
+| RT-CAD-04 | O e-mail é único, sem diferenciar maiúsculas de minúsculas, e é gravado em minúsculas. O telefone não tem unicidade e pode se repetir entre contas. |
 | RT-CAD-05 | Cada etapa do cadastro tem validação própria no frontend e no backend (RF-CAD-04). **[PENDENTE: PEND-CAD-09]** |
 | RT-CAD-06 | Se o grupo de endereço for informado, todos os campos condicionais tornam-se obrigatórios. |
 | RT-CAD-07 | A senha nunca é gravada nem registrada em texto puro (ver [tecnico-login.md](tecnico-login.md)). |
@@ -135,6 +135,8 @@ Os estados da conta ficam em [tecnico-login.md](tecnico-login.md), seção 3.
 | PEND-CAD-14 | O documento aceita caracteres alfanuméricos quando tem mais de 11 caracteres (CNPJ, 14). Com 11 caracteres (CPF), só números. | 2026-11-13 |
 | PEND-CAD-16 | O telefone pode ser fixo ou celular. Com telefone fixo, o usuário não recebe código por SMS nem por WhatsApp (RT-CAD-11, RF-ATV-11). | 2026-11-13 |
 
+| PEND-CAD-05 | CPF/CNPJ e e-mail únicos no banco; e-mail gravado em minúsculas e sem diferenciar maiúsculas de minúsculas; telefone repetível entre contas (RT-CAD-03, RT-CAD-04). | 2026-12-18 |
+
 # 9. Histórico
 | Data | Versão | Alteração | Autor |
 |---|---|---|---|
@@ -143,3 +145,4 @@ Os estados da conta ficam em [tecnico-login.md](tecnico-login.md), seção 3.
 | 2026-11-13 | 0.3 | Resolvidas PEND-CAD-14 (CNPJ alfanumérico) e PEND-CAD-16 (telefone fixo). Dados básicos separados em PF (2.2) e PJ (2.3), conforme PEND-CAD-01 e PEND-CAD-02 de `negocio-cadastro.md`. Novos: tipo de telefone e RT-CAD-09 a RT-CAD-12. | Claude |
 | 2026-11-14 | 0.4 | Decisões de PEND-CAD-12 (resposta neutra) e PEND-CAD-20 (responsável PF cadastrado, um acesso por CNPJ). **[AJUSTE]** Os campos "nome" e "CPF do responsável legal" viraram uma referência ao usuário PF. Novas RT-CAD-13 a RT-CAD-15 e o evento de tentativa duplicada. Convite de origem com tipo, imóvel e papel e evento de vínculo após a ativação (PEND-CNV-02). | Claude |
 | 2026-11-16 | 0.5 | Campo "Convite de origem": o convite para imóvel guarda o papel e o código de vínculo do imóvel (RF-CNV-23). | Claude |
+| 2026-12-18 | 0.6 | Resolvida PEND-CAD-05 (decisão de Jefferson): unicidade de CPF/CNPJ e e-mail aprovada em RT-CAD-03 e RT-CAD-04; telefone pode se repetir entre contas. | Catatau |
